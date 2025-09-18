@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Restringido - Proyecto Caleidoscopio Roto</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: #1a0000;
+            color: #ff3333;
+            line-height: 1.6;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(139, 0, 0, 0.2) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(139, 0, 0, 0.2) 0%, transparent 40%);
+        }
+        
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(transparent 90%, rgba(255, 0, 0, 0.03) 90%);
+            background-size: 100% 4px;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.3;
+            animation: scan 10s linear infinite;
+        }
+        
+        @keyframes scan {
+            0% { background-position: 0 0; }
+            100% { background-position: 0 100%; }
+        }
+        
+        .access-container {
+            max-width: 700px;
+            margin: 50px auto;
+            border: 2px solid #800000;
+            padding: 30px;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.5);
+            background-color: rgba(26, 0, 0, 0.9);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .access-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(139, 0, 0, 0.1) 0%, transparent 40%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 2em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px #ff0000;
+            position: relative;
+            padding-bottom: 15px;
+            color: #ff4d4d;
+        }
+        
+        h1::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 25%;
+            width: 50%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #ff0000, transparent);
+        }
+        
+        .access-code {
+            font-size: 1.2em;
+            text-align: center;
+            margin: 30px 0;
+            padding: 15px;
+            background-color: rgba(60, 0, 0, 0.5);
+            border: 1px solid #800000;
+            border-radius: 5px;
+            letter-spacing: 2px;
+            font-weight: bold;
+            color: #ff6666;
+        }
+        
+        .decoder-section {
+            margin: 25px 0;
+            padding: 20px;
+            background-color: rgba(40, 0, 0, 0.6);
+            border-radius: 5px;
+            border: 1px dashed #990000;
+        }
+        
+        .input-group {
+            display: flex;
+            margin: 20px 0;
+        }
+        
+        input {
+            background-color: rgba(30, 0, 0, 0.8);
+            color: #ff4d4d;
+            border: 1px solid #990000;
+            padding: 12px 15px;
+            font-family: 'Courier New', monospace;
+            flex-grow: 1;
+            border-radius: 3px 0 0 3px;
+            outline: none;
+            font-size: 1.1em;
+        }
+        
+        button {
+            background-color: #600000;
+            color: #ff4d4d;
+            border: 1px solid #990000;
+            padding: 12px 25px;
+            font-family: 'Courier New', monospace;
+            cursor: pointer;
+            border-radius: 0 3px 3px 0;
+            transition: all 0.3s ease;
+            font-size: 1.1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        button:hover {
+            background-color: #800000;
+            text-shadow: 0 0 5px #ff0000;
+        }
+        
+        .message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 3px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+        
+        .success {
+            background-color: rgba(0, 80, 0, 0.2);
+            color: #00ff00;
+            border: 1px solid #00aa00;
+        }
+        
+        .error {
+            background-color: rgba(80, 0, 0, 0.3);
+            color: #ff3333;
+            border: 1px solid #ff0000;
+        }
+        
+        .story-section {
+            margin: 30px 0;
+            padding: 20px;
+            background-color: rgba(50, 0, 0, 0.4);
+            border-radius: 5px;
+            border: 1px solid #660000;
+            font-style: italic;
+            line-height: 1.8;
+        }
+        
+        .story-section h3 {
+            color: #ff6666;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid #660000;
+            padding-bottom: 10px;
+        }
+        
+        .hidden-letter {
+            color: rgba(255, 100, 100, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .hidden-letter:hover {
+            color: #ff9999;
+            background-color: rgba(120, 0, 0, 0.2);
+        }
+        
+        .military-term {
+            color: #ff9999;
+            border-bottom: 1px dotted #ff6666;
+            cursor: help;
+        }
+        
+        .progress-container {
+            height: 8px;
+            background-color: #330000;
+            border-radius: 4px;
+            margin: 25px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #800000, #ff0000);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .attempts {
+            text-align: center;
+            margin-top: 15px;
+            color: #ff6666;
+            font-size: 0.9em;
+        }
+        
+        .discovered-clues {
+            margin: 25px 0;
+            padding: 20px;
+            background-color: rgba(60, 0, 0, 0.3);
+            border-radius: 5px;
+            border: 1px solid #800000;
+        }
+        
+        .discovered-clues h3 {
+            color: #ff6666;
+            margin-bottom: 15px;
+            text-align: center;
+            border-bottom: 1px solid #800000;
+            padding-bottom: 10px;
+        }
+        
+        .clue-item {
+            margin: 12px 0;
+            padding: 10px;
+            background-color: rgba(80, 0, 0, 0.2);
+            border-left: 3px solid #ff0000;
+            display: none;
+        }
+        
+        .access-granted {
+            display: none;
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background-color: rgba(0, 60, 0, 0.2);
+            border: 1px solid #00aa00;
+            border-radius: 5px;
+        }
+        
+        .access-granted h2 {
+            color: #00ff00;
+            margin-bottom: 20px;
+        }
+        
+        .access-granted p {
+            margin: 15px 0;
+            color: #aaffaa;
+        }
+        
+        .second-stage {
+            display: none;
+            margin-top: 40px;
+            padding: 25px;
+            background-color: rgba(40, 0, 0, 0.6);
+            border-radius: 5px;
+            border: 1px solid #990000;
+        }
+        
+        .second-stage h3 {
+            color: #ff6666;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .letter-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 5px;
+            margin: 20px 0;
+        }
+        
+        .letter {
+            background-color: rgba(60, 0, 0, 0.5);
+            border: 1px solid #800000;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #ff6666;
+        }
+        
+        .letter:hover {
+            background-color: rgba(100, 0, 0, 0.7);
+            transform: scale(1.05);
+        }
+        
+        .hidden-c {
+            background-color: rgba(120, 0, 0, 0.3);
+            color: rgba(255, 100, 100, 0.3);
+        }
+        
+        .hidden-c:hover {
+            color: #ff0000;
+            background-color: rgba(150, 0, 0, 0.5);
+        }
+        
+        .success-message {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(0, 80, 0, 0.2);
+            color: #00ff00;
+            border: 1px solid #00aa00;
+            border-radius: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .access-container {
+                padding: 20px;
+                margin: 20px auto;
+            }
+            
+            h1 {
+                font-size: 1.7em;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            input {
+                border-radius: 3px;
+                margin-bottom: 10px;
+            }
+            
+            button {
+                border-radius: 3px;
+                width: 100%;
+            }
+            
+            .letter-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="access-container">
+        <h1>ACCESO RESTRINGIDO</h1>
+        <h2>PROYECTO CALEIDOSCOPIO ROTO</h2>
+        
+        <div class="access-code">
+            . +1 - Tihvfo tvt hsvpqt
+        </div>
+        
+        <div class="decoder-section">
+            <h3>CLAVE DE ACCESO</h3>
+            <p>Se requiere decodificación para proceder. Ingrese el código correcto de su comunidad:</p>
+            
+            <div class="input-group">
+                <input type="text" id="access-input" placeholder="Ingrese el código de acceso...">
+                <button id="decode-btn">VERIFICAR</button>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-bar" id="progress"></div>
+            </div>
+            
+            <div id="error-message" class="message error">
+                Código incorrecto. Siga investigando.
+            </div>
+            
+            <div class="attempts">
+                Intentos restantes: <span id="attempts-left">5</span>
+            </div>
+        </div>
+        
+        <div class="story-section">
+            <h3>ARCHIVO: OPERACIÓN CALEIDOSCOPIO - 1944</h3>
+            <p>En los últimos días de la Operación Overlo<span class="hidden-letter">R</span>d, nuestro equipo descubrió que los alemanes estaban desarrollando un nuevo sistema de comunicación cifrado. Los informes indicaban que el sistema utilizaba un protocolo de autenticación con un código específico.</p>
+            
+            <p>El Cuartel General nos envió un mensaje codificado con instrucciones para infiltr<span class="hidden-letter">A</span>rnos detrás de las líneas enemigas. La inteligencia sugirió que el código de acceso estaba relacionado con el nombre en clave del proyecto.</p>
+            
+            <p>Nuestro criptógrafo notó que todos los mensajes ter<span class="hidden-letter">M</span>inaban con una secuencia específica. El agente doble que infiltramos logró obtener parte de la información antes de ser descubierto: "El código contiene letras y guiones bajos".</p>
+            
+            <p>La inteligencia de señales detectó que las transmisiones mencionaban repetidamente un "proyecto de espejos rotos". Los informes descifrados sugerían que el código comenzaba con "<span class="hidden-letter">K</span>" y contenía varias partes separadas por guiones bajos.</p>
+            
+            <p>El primer grupo de letras parecía ser "<span class="hidden-letter">A</span>, seguido de otro grupo que incluía la letra "<span class="hidden-letter">B_</span>" y finalizaba con una letra de verificación. Nuestra misión era descubrir la naturaleza de este proyecto antes del D-Day.</p>
+            
+            <p>El agente doble que infiltrarnos en el cuartel general alemán solo nos pudo transmitir una vez la secuencia completa antes de ser descubierto. Esta sería nuestra única oportunidad.(<span class="hidden-letter">TADC_</span> </p> B<span class="hidden-letter">V</span>E)
+        </div>
+        
+        <div class="discovered-clues">
+            <h3>PISTAS DESCUBIERTAS</h3>
+            <div id="clues-container">
+                <div class="clue-item" id="clue-1">El código parece estar compuesto de tres partes separadas por guiones bajos</div>
+                <div class="clue-item" id="clue-2">La primera parte es RAMKAB, que podría ser un acrónimo</div>
+                <div class="clue-item" id="clue-3">La segunda parte es _TADC_, con guiones bajos al principio y al final</div>
+                <div class="clue-item" id="clue-4">La tercera parte es una sola letra: V</div>
+                <div class="clue-item" id="clue-5">El código completo es RAMKAB_TADC_V (sin espacios)</div>
+            </div>
+        </div>
+        
+        <div id="access-granted" class="access-granted">
+            <h2>ACCESO CONCEDIDO</h2>
+            <p>¡Felicidades, ha decodificado correctamente el mensaje!</p>
+            <p>Redirigiendo a la siguiente fase...</p>
+        </div>
+        
+        <div id="second-stage" class="second-stage">
+            <h3>FASE 2: НАЙДИ СКРЫТУЮ ПИСЬМУ</h3>
+            <p>Вы прошли первый этап. Теперь вам нужно найти букву в следующей таблице. (Инициалы бывшего куратора TADC)</p>
+            
+            <div class="letter-grid">
+                <div class="letter">A</div>
+                <div class="letter">B</div>
+                <div class="letter">D</div>
+                <div class="letter">E</div>
+                <div class="letter">F</div>
+                <div class="letter">G</div>
+                <div class="letter">H</div>
+                <div class="letter">I</div>
+                <div class="letter">J</div>
+                <div class="letter">K</div>
+                <div class="letter">L</div>
+                <div class="letter">M</div>
+                <div class="letter">N</div>
+                <div class="letter">O</div>
+                <div class="letter">P</div>
+                <div class="letter">Q</div>
+                <div class="letter">R</div>
+                <div class="letter">S</div>
+                <div class="letter">T</div>
+                <div class="letter">U</div>
+                <div class="letter">V</div>
+                <div class="letter">W</div>
+                <div class="letter">X</div>
+                <div class="letter">Y</div>
+                <div class="letter">Z</div>
+                <div class="letter">A</div>
+                <div class="letter">B</div>
+                <div class="letter">D</div>
+                <div class="letter">E</div>
+                <div class="letter">F</div>
+                <div class="letter">G</div>
+                <div class="letter">H</div>
+                <div class="letter">I</div>
+                <div class="letter">J</div>
+                <div class="letter">K</div>
+                <div class="letter">L</div>
+                <div class="letter">M</div>
+                <div class="letter">N</div>
+                <div class="letter">O</div>
+                <div class="letter">P</div>
+                <div class="letter">Q</div>
+                <div class="letter">R</div>
+                <div class="letter">S</div>
+                <div class="letter">T</div>
+                <div class="letter">U</div>
+                <div class="letter">V</div>
+                <div class="letter">W</div>
+                <div class="letter">X</div>
+                <div class="letter">Y</div>
+                <div class="letter">Z</div>
+                <div class="letter hidden-c">C</div>
+            </div>
+            
+            <div id="success-message" class="success-message">
+                <h3>ты нашел это</h3>
+                <p>Последней клавишей была «C» </p>
+                <p>Готовится следующий этап атаки. https://youtube.com/shorts/vbI7gsJqTWs?si=BNQSRtpW7rbfNEA6</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos DOM
+            const accessInput = document.getElementById('access-input');
+            const decodeBtn = document.getElementById('decode-btn');
+            const errorMessage = document.getElementById('error-message');
+            const attemptsLeft = document.getElementById('attempts-left');
+            const progress = document.getElementById('progress');
+            const accessGranted = document.getElementById('access-granted');
+            const clueItems = document.querySelectorAll('.clue-item');
+            const secondStage = document.getElementById('second-stage');
+            const hiddenC = document.querySelector('.hidden-c');
+            const successMessage = document.getElementById('success-message');
+            
+            // Estado de la aplicación
+            let attempts = 5;
+            let cluesRevealed = 0;
+            const correctCode = "RAMKAB_TADC_V";
+            
+            // Efecto de parpadeo rojo
+            function triggerRedFlash() {
+                document.body.style.backgroundColor = '#300000';
+                setTimeout(() => {
+                    document.body.style.backgroundColor = '#1a0000';
+                }, 300);
+            }
+            
+            // Revelar una pista
+            function revealClue(index) {
+                if (index >= 0 && index < clueItems.length) {
+                    clueItems[index].style.display = 'block';
+                    cluesRevealed++;
+                    progress.style.width = (cluesRevealed / clueItems.length) * 100 + '%';
+                }
+            }
+            
+            // Manejar intento de decodificación
+            decodeBtn.addEventListener('click', function() {
+                const inputCode = accessInput.value.trim();
+                
+                if (inputCode === '') {
+                    errorMessage.textContent = 'Por favor, ingrese un código.';
+                    errorMessage.style.display = 'block';
+                    return;
+                }
+                
+                if (inputCode === correctCode) {
+                    // Acceso concedido
+                    accessGranted.style.display = 'block';
+                    errorMessage.style.display = 'none';
+                    
+                    // Mostrar segunda fase después de 3 segundos
+                    setTimeout(() => {
+                        accessGranted.style.display = 'none';
+                        secondStage.style.display = 'block';
+                    }, 3000);
+                } else {
+                    // Intentos restantes
+                    attempts--;
+                    attemptsLeft.textContent = attempts;
+                    
+                    // Mostrar mensaje de error
+                    errorMessage.textContent = 'Código incorrecto. Siga investigando. Intentos restantes: ' + attempts;
+                    errorMessage.style.display = 'block';
+                    
+                    // Efecto de parpadeo rojo
+                    triggerRedFlash();
+                    
+                    // Revelar pistas basadas en intentos fallidos
+                    if (attempts === 4) {
+                        revealClue(0);
+                    } else if (attempts === 3) {
+                        revealClue(1);
+                    } else if (attempts === 2) {
+                        revealClue(2);
+                    } else if (attempts === 1) {
+                        revealClue(3);
+                        revealClue(4);
+                    }
+                    
+                    // Bloquear después de múltiples intentos fallidos
+                    if (attempts <= 0) {
+                        decodeBtn.disabled = true;
+                        accessInput.disabled = true;
+                        errorMessage.textContent = 'ACCESO BLOQUEADO. Por favor, contacte al administrador.';
+                    }
+                }
+            });
+            
+            // Permitir verificación con Enter
+            accessInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    decodeBtn.click();
+                }
+            });
+            
+            // Manejar clic en la letra C oculta
+            hiddenC.addEventListener('click', function() {
+                successMessage.style.display = 'block';
+                this.style.backgroundColor = 'rgba(0, 100, 0, 0.3)';
+                this.style.color = '#00ff00';
+                this.style.borderColor = '#00aa00';
+                
+                // Deshabilitar todas las letras
+                document.querySelectorAll('.letter').forEach(letter => {
+                    letter.style.pointerEvents = 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
